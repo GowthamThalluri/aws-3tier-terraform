@@ -4,6 +4,9 @@ An automated, multi-AZ 3-tier cloud infrastructure provisioned entirely with Ter
 
 Architecture Overview
 
+![Architecture](C:\Users\gowth\aws-3tier-architecture\aws-3tier-terraform\screenshots\architecture.jpg)
+
+
 Show Code
 Download diagram SVG
 
