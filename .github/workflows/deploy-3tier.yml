@@ -3,6 +3,8 @@ name: Deploy 3-Tier AWS Architecture
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - 'terraform/**'
   workflow_dispatch:
 
 jobs:
