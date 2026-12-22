@@ -1,14 +1,18 @@
+﻿High-Availability 3-Tier AWS Web Architecture (Terraform + CI/CD)
+
+An automated, multi-AZ 3-tier cloud infrastructure provisioned entirely with Terraform and GitHub Actions, implementing strict network isolation, stateful Security Group chaining, Bastion Host jump-box access, and shift-left Infrastructure as Code (IaC) security scanning with Trivy.
+
+Architecture Overview
+
+![Architecture](screenshots/architecture.jpg)
+
 High-Availability 3-Tier AWS Web Architecture (Terraform + CI/CD)
 
 An automated, multi-AZ 3-tier cloud infrastructure provisioned entirely with Terraform and GitHub Actions, implementing strict network isolation, stateful Security Group chaining, Bastion Host jump-box access, and shift-left Infrastructure as Code (IaC) security scanning with Trivy.
 
 Architecture Overview
 
-High-Availability 3-Tier AWS Web Architecture (Terraform + CI/CD)
-
-An automated, multi-AZ 3-tier cloud infrastructure provisioned entirely with Terraform and GitHub Actions, implementing strict network isolation, stateful Security Group chaining, Bastion Host jump-box access, and shift-left Infrastructure as Code (IaC) security scanning with Trivy.
-
-Architecture Overview
+![Architecture](screenshots/architecture.jpg)
 
 ![Architecture](C:\Users\gowth\aws-3tier-architecture\aws-3tier-terraform\screenshots\architecture.jpg)
 
@@ -27,17 +31,17 @@ Layer / Tier	AWS Services	Subnet & AZ Design	Security & Routing Rules
 
 Tech Stack
 
-• Cloud Platform: AWS (VPC, Subnets, Internet Gateway, Route Tables, Security Groups, ALB, Target Groups, EC2, RDS MySQL)
-• Infrastructure as Code (IaC): Terraform (modularized across vpc.tf, routing.tf, security_groups.tf, compute_and_db.tf, bastion.tf)
-• CI/CD Automation: GitHub Actions
-• DevSecOps Security: Aqua Security Trivy (IaC configuration scanning)
+â€¢ Cloud Platform: AWS (VPC, Subnets, Internet Gateway, Route Tables, Security Groups, ALB, Target Groups, EC2, RDS MySQL)
+â€¢ Infrastructure as Code (IaC): Terraform (modularized across vpc.tf, routing.tf, security_groups.tf, compute_and_db.tf, bastion.tf)
+â€¢ CI/CD Automation: GitHub Actions
+â€¢ DevSecOps Security: Aqua Security Trivy (IaC configuration scanning)
 
 Key Engineering Highlights
 
-• Zero-Trust Security Group Chaining: Enforced tier-to-tier firewall rules using Security Group ID references (alb-sg -> app-sg -> db-sg) rather than hardcoded IP CIDRs.
-• Multi-AZ Fault Tolerance: Distributed all three tiers across us-east-1a and us-east-1b with active ALB HTTP health checks (/) every 15 seconds.
-• Controlled Administrative Access: Eliminated direct internet exposure on application instances while providing audited jump-box access via a dedicated Bastion Host.
-• Automated IaC Pipeline: Every commit triggers Trivy security checks, terraform validate, and terraform apply using encrypted GitHub Secrets.
+â€¢ Zero-Trust Security Group Chaining: Enforced tier-to-tier firewall rules using Security Group ID references (alb-sg -> app-sg -> db-sg) rather than hardcoded IP CIDRs.
+â€¢ Multi-AZ Fault Tolerance: Distributed all three tiers across us-east-1a and us-east-1b with active ALB HTTP health checks (/) every 15 seconds.
+â€¢ Controlled Administrative Access: Eliminated direct internet exposure on application instances while providing audited jump-box access via a dedicated Bastion Host.
+â€¢ Automated IaC Pipeline: Every commit triggers Trivy security checks, terraform validate, and terraform apply using encrypted GitHub Secrets.
 
 ## Proof of Work
 
@@ -54,8 +58,8 @@ Key Engineering Highlights
 
 Design Trade-Offs & Production Enhancements
 
-• Outbound Private Subnet Access: Omitted a NAT Gateway in the sandbox environment to comply with IAM cost controls; in production, a NAT Gateway in the public subnet (or AWS VPC Endpoints + SSM Session Manager) enables private OS patching and keyless shell access.
-• Production Scaling & Secrets: Ready to extend with an Auto Scaling Group (ASG), ACM SSL/TLS termination on the ALB, Multi-AZ RDS failover, AWS Secrets Manager for database credentials, and remote Terraform state locking via S3 + DynamoDB.
+â€¢ Outbound Private Subnet Access: Omitted a NAT Gateway in the sandbox environment to comply with IAM cost controls; in production, a NAT Gateway in the public subnet (or AWS VPC Endpoints + SSM Session Manager) enables private OS patching and keyless shell access.
+â€¢ Production Scaling & Secrets: Ready to extend with an Auto Scaling Group (ASG), ACM SSL/TLS termination on the ALB, Multi-AZ RDS failover, AWS Secrets Manager for database credentials, and remote Terraform state locking via S3 + DynamoDB.
 
 Show Code
 Download diagram SVG
@@ -71,17 +75,17 @@ Layer / Tier	AWS Services	Subnet & AZ Design	Security & Routing Rules
 
 Tech Stack
 
-• Cloud Platform: AWS (VPC, Subnets, Internet Gateway, Route Tables, Security Groups, ALB, Target Groups, EC2, RDS MySQL)
-• Infrastructure as Code (IaC): Terraform (modularized across vpc.tf, routing.tf, security_groups.tf, compute_and_db.tf, bastion.tf)
-• CI/CD Automation: GitHub Actions
-• DevSecOps Security: Aqua Security Trivy (IaC configuration scanning)
+â€¢ Cloud Platform: AWS (VPC, Subnets, Internet Gateway, Route Tables, Security Groups, ALB, Target Groups, EC2, RDS MySQL)
+â€¢ Infrastructure as Code (IaC): Terraform (modularized across vpc.tf, routing.tf, security_groups.tf, compute_and_db.tf, bastion.tf)
+â€¢ CI/CD Automation: GitHub Actions
+â€¢ DevSecOps Security: Aqua Security Trivy (IaC configuration scanning)
 
 Key Engineering Highlights
 
-• Zero-Trust Security Group Chaining: Enforced tier-to-tier firewall rules using Security Group ID references (alb-sg -> app-sg -> db-sg) rather than hardcoded IP CIDRs.
-• Multi-AZ Fault Tolerance: Distributed all three tiers across us-east-1a and us-east-1b with active ALB HTTP health checks (/) every 15 seconds.
-• Controlled Administrative Access: Eliminated direct internet exposure on application instances while providing audited jump-box access via a dedicated Bastion Host.
-• Automated IaC Pipeline: Every commit triggers Trivy security checks, terraform validate, and terraform apply using encrypted GitHub Secrets.
+â€¢ Zero-Trust Security Group Chaining: Enforced tier-to-tier firewall rules using Security Group ID references (alb-sg -> app-sg -> db-sg) rather than hardcoded IP CIDRs.
+â€¢ Multi-AZ Fault Tolerance: Distributed all three tiers across us-east-1a and us-east-1b with active ALB HTTP health checks (/) every 15 seconds.
+â€¢ Controlled Administrative Access: Eliminated direct internet exposure on application instances while providing audited jump-box access via a dedicated Bastion Host.
+â€¢ Automated IaC Pipeline: Every commit triggers Trivy security checks, terraform validate, and terraform apply using encrypted GitHub Secrets.
 
 ## Proof of Work
 
@@ -98,5 +102,5 @@ Key Engineering Highlights
 
 Design Trade-Offs & Production Enhancements
 
-• Outbound Private Subnet Access: Omitted a NAT Gateway in the sandbox environment to comply with IAM cost controls; in production, a NAT Gateway in the public subnet (or AWS VPC Endpoints + SSM Session Manager) enables private OS patching and keyless shell access.
-• Production Scaling & Secrets: Ready to extend with an Auto Scaling Group (ASG), ACM SSL/TLS termination on the ALB, Multi-AZ RDS failover, AWS Secrets Manager for database credentials, and remote Terraform state locking via S3 + DynamoDB.
+â€¢ Outbound Private Subnet Access: Omitted a NAT Gateway in the sandbox environment to comply with IAM cost controls; in production, a NAT Gateway in the public subnet (or AWS VPC Endpoints + SSM Session Manager) enables private OS patching and keyless shell access.
+â€¢ Production Scaling & Secrets: Ready to extend with an Auto Scaling Group (ASG), ACM SSL/TLS termination on the ALB, Multi-AZ RDS failover, AWS Secrets Manager for database credentials, and remote Terraform state locking via S3 + DynamoDB.
