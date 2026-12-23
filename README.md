@@ -1,106 +1,51 @@
-﻿High-Availability 3-Tier AWS Web Architecture (Terraform + CI/CD)
+3-Tier AWS Web Architecture (Terraform + CI/CD)
 
-An automated, multi-AZ 3-tier cloud infrastructure provisioned entirely with Terraform and GitHub Actions, implementing strict network isolation, stateful Security Group chaining, Bastion Host jump-box access, and shift-left Infrastructure as Code (IaC) security scanning with Trivy.
-
-Architecture Overview
-
-![Architecture](screenshots/architecture.jpg)
-
-High-Availability 3-Tier AWS Web Architecture (Terraform + CI/CD)
-
-An automated, multi-AZ 3-tier cloud infrastructure provisioned entirely with Terraform and GitHub Actions, implementing strict network isolation, stateful Security Group chaining, Bastion Host jump-box access, and shift-left Infrastructure as Code (IaC) security scanning with Trivy.
+An automated 3-tier cloud infrastructure provisioned with Terraform and GitHub Actions and tested in a KodeKloud AWS sandbox. Implements strict network isolation across Public and Private Subnets, stateful Security Group chaining, IP-restricted Bastion Host jump-box access, live database port reachability verification, and shift-left IaC security scanning with Trivy.
 
 Architecture Overview
 
-![Architecture](screenshots/architecture.jpg)
-
-![Architecture](C:\Users\gowth\aws-3tier-architecture\aws-3tier-terraform\screenshots\architecture.jpg)
-
-
-Show Code
-Download diagram SVG
 
 Layer / Tier	AWS Services	Subnet & AZ Design	Security & Routing Rules
 1. Presentation Tier
-	Application Load Balancer (ALB) & Bastion Host	2 Public Subnets (10.0.1.0/24, 10.0.2.0/24) in us-east-1a & us-east-1b	Routed via Internet Gateway (0.0.0.0/0). alb-sg allows HTTP (80); bastion-sg allows SSH (22).
+	Application Load Balancer (ALB) & Bastion Host	2 Public Subnets (10.0.1.0/24, 10.0.2.0/24) in us-east-1a & us-east-1b	Routed via Internet Gateway (0.0.0.0/0). alb-sg allows HTTP (80); bastion-sg restricts SSH (22) strictly to MY_IP_CIDR.
 2. Application Tier
 	2 Ubuntu EC2 Application Servers	2 Private App Subnets (10.0.11.0/24, 10.0.12.0/24) in us-east-1a & us-east-1b	Internal Route Table only (no public IPs). app-sg allows HTTP (80) only from alb-sg and SSH (22) only from bastion-sg.
 3. Data Tier
-	Amazon RDS MySQL (db.t3.micro)	2 Private DB Subnets (10.0.21.0/24, 10.0.22.0/24) via DB Subnet Group	publicly_accessible = false. db-sg allows MySQL (3306) exclusively from app-sg.
+	Amazon RDS MySQL 8.0 (db.t3.micro, Single-AZ)	2 Private DB Subnets (10.0.21.0/24, 10.0.22.0/24) via DB Subnet Group	publicly_accessible = false. db-sg allows MySQL (3306) exclusively from app-sg.
 
 
 Tech Stack
 
-â€¢ Cloud Platform: AWS (VPC, Subnets, Internet Gateway, Route Tables, Security Groups, ALB, Target Groups, EC2, RDS MySQL)
-â€¢ Infrastructure as Code (IaC): Terraform (modularized across vpc.tf, routing.tf, security_groups.tf, compute_and_db.tf, bastion.tf)
-â€¢ CI/CD Automation: GitHub Actions
-â€¢ DevSecOps Security: Aqua Security Trivy (IaC configuration scanning)
+• Cloud Platform: AWS (VPC, Subnets, Internet Gateway, Route Tables, Security Groups, ALB, Target Groups, EC2, RDS MySQL, S3 Terraform State)
+• Infrastructure as Code (IaC): Terraform (vpc.tf, routing.tf, security_groups.tf, compute_and_db.tf, bastion.tf, backend.tf)
+• CI/CD & Security: GitHub Actions (automatic validate on push; manual workflow_dispatch deployment) & pinned Aqua Security Trivy (v0.35.0)
 
 Key Engineering Highlights
 
-â€¢ Zero-Trust Security Group Chaining: Enforced tier-to-tier firewall rules using Security Group ID references (alb-sg -> app-sg -> db-sg) rather than hardcoded IP CIDRs.
-â€¢ Multi-AZ Fault Tolerance: Distributed all three tiers across us-east-1a and us-east-1b with active ALB HTTP health checks (/) every 15 seconds.
-â€¢ Controlled Administrative Access: Eliminated direct internet exposure on application instances while providing audited jump-box access via a dedicated Bastion Host.
-â€¢ Automated IaC Pipeline: Every commit triggers Trivy security checks, terraform validate, and terraform apply using encrypted GitHub Secrets.
+• Zero-Trust Security Group Chaining: Enforced tier-to-tier firewall rules using inline Security Group ID references (alb-sg -> app-sg -> db-sg) and injected database credentials securely via GitHub Secrets (var.db_password).
+• Multi-AZ Compute & Failover Verification: Distributed application servers across us-east-1a and us-east-1b behind an ALB with 15-second HTTP health checks; verified seamless failover when stopping App Server 1.
+• Verified Private Network Connectivity: Validated end-to-end TCP reachability from private app servers to RDS port 3306 and tested SSH agent-forwarded jump access through the Bastion Host.
+• Remote State Management: Configured an S3 backend (tfstate-3tier-<account>-us-east-1) so Terraform tracks state across manual workflow runs within the active sandbox session.
 
-## Proof of Work
+Proof of Work
 
-![Actions](screenshots/actions.png)
-![ALB](screenshots/alb.png)
-![Target Group](screenshots/target-group.png)
-![EC2](screenshots/ec2.png)
-![RDS](screenshots/rds.png)
-![Browser](screenshots/browser.png)
-![Curl](screenshots/curl.png)
+
+1. Automated CI/CD Pipeline (GitHub Actions + Terraform + S3 State)
+
+
+2. Multi-AZ EC2 Compute, ALB & Target Group Health (2/2 Healthy)
 
 
 
 
-Design Trade-Offs & Production Enhancements
-
-â€¢ Outbound Private Subnet Access: Omitted a NAT Gateway in the sandbox environment to comply with IAM cost controls; in production, a NAT Gateway in the public subnet (or AWS VPC Endpoints + SSM Session Manager) enables private OS patching and keyless shell access.
-â€¢ Production Scaling & Secrets: Ready to extend with an Auto Scaling Group (ASG), ACM SSL/TLS termination on the ALB, Multi-AZ RDS failover, AWS Secrets Manager for database credentials, and remote Terraform state locking via S3 + DynamoDB.
-
-Show Code
-Download diagram SVG
-
-Layer / Tier	AWS Services	Subnet & AZ Design	Security & Routing Rules
-1. Presentation Tier
-	Application Load Balancer (ALB) & Bastion Host	2 Public Subnets (10.0.1.0/24, 10.0.2.0/24) in us-east-1a & us-east-1b	Routed via Internet Gateway (0.0.0.0/0). alb-sg allows HTTP (80); bastion-sg allows SSH (22).
-2. Application Tier
-	2 Ubuntu EC2 Application Servers	2 Private App Subnets (10.0.11.0/24, 10.0.12.0/24) in us-east-1a & us-east-1b	Internal Route Table only (no public IPs). app-sg allows HTTP (80) only from alb-sg and SSH (22) only from bastion-sg.
-3. Data Tier
-	Amazon RDS MySQL (db.t3.micro)	2 Private DB Subnets (10.0.21.0/24, 10.0.22.0/24) via DB Subnet Group	publicly_accessible = false. db-sg allows MySQL (3306) exclusively from app-sg.
+3. Private Amazon RDS MySQL Database (Publicly Accessible: No)
 
 
-Tech Stack
-
-â€¢ Cloud Platform: AWS (VPC, Subnets, Internet Gateway, Route Tables, Security Groups, ALB, Target Groups, EC2, RDS MySQL)
-â€¢ Infrastructure as Code (IaC): Terraform (modularized across vpc.tf, routing.tf, security_groups.tf, compute_and_db.tf, bastion.tf)
-â€¢ CI/CD Automation: GitHub Actions
-â€¢ DevSecOps Security: Aqua Security Trivy (IaC configuration scanning)
-
-Key Engineering Highlights
-
-â€¢ Zero-Trust Security Group Chaining: Enforced tier-to-tier firewall rules using Security Group ID references (alb-sg -> app-sg -> db-sg) rather than hardcoded IP CIDRs.
-â€¢ Multi-AZ Fault Tolerance: Distributed all three tiers across us-east-1a and us-east-1b with active ALB HTTP health checks (/) every 15 seconds.
-â€¢ Controlled Administrative Access: Eliminated direct internet exposure on application instances while providing audited jump-box access via a dedicated Bastion Host.
-â€¢ Automated IaC Pipeline: Every commit triggers Trivy security checks, terraform validate, and terraform apply using encrypted GitHub Secrets.
-
-## Proof of Work
-
-![Actions](screenshots/actions.png)
-![ALB](screenshots/alb.png)
-![Target Group](screenshots/target-group.png)
-![EC2](screenshots/ec2.png)
-![RDS](screenshots/rds.png)
-![Browser](screenshots/browser.png)
-![Curl](screenshots/curl.png)
+4. Live Multi-AZ Traffic Distribution & Private Network Verification
 
 
 
+Design Trade-Offs & Sandbox Scope
 
-Design Trade-Offs & Production Enhancements
-
-â€¢ Outbound Private Subnet Access: Omitted a NAT Gateway in the sandbox environment to comply with IAM cost controls; in production, a NAT Gateway in the public subnet (or AWS VPC Endpoints + SSM Session Manager) enables private OS patching and keyless shell access.
-â€¢ Production Scaling & Secrets: Ready to extend with an Auto Scaling Group (ASG), ACM SSL/TLS termination on the ALB, Multi-AZ RDS failover, AWS Secrets Manager for database credentials, and remote Terraform state locking via S3 + DynamoDB.
+• Sandbox Execution: Built and verified inside a 3-hour KodeKloud AWS sandbox; deployment is triggered manually via workflow_dispatch because temporary sandbox credentials expire between sessions.
+• No NAT Gateway: Omitted a NAT Gateway to stay within sandbox IAM/cost limits (private servers have no outbound internet access); in production, a NAT Gateway or AWS VPC Endpoints + SSM Session Manager would be added alongside Multi-AZ RDS failover and ACM TLS termination.
